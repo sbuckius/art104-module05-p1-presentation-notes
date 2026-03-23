@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Presentation Notes — MODULE 05 [P1]: Nature in a Digital Age</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --forest:#166534;--forest-lt:#16a34a;--forest-dk:#14532d;
+  --sage:#4ade80;--sage-lt:#86efac;--sage-dk:#22c55e;
+  --ocean:#0369a1;--ocean-lt:#0ea5e9;--ocean-dk:#075985;
+  --fern:#15803d;--fern-lt:#4ade80;
+  --paper:#f0fdf4;--ink:#0a1f0f;--muted:#3d6b4f;
+  --border:#86efac;--warm:#dcfce7;--cool:#d1fae5;
+  --glow:rgba(22,163,74,.18);--glow2:rgba(3,105,161,.12);
+  --water:#bfdbfe;--leaf:#bbf7d0
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh}
+.screen{display:none}.screen.active{display:block}
+
+/* ── SETUP ── */
+#setupScreen.active{display:flex;min-height:100vh;align-items:center;justify-content:center;background:var(--ink);position:relative;overflow:hidden}
+#setupScreen::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,var(--forest-lt) 0%,transparent 65%);opacity:.15;top:-250px;right:-200px}
+#setupScreen::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,var(--ocean-lt) 0%,transparent 65%);opacity:.10;bottom:-180px;left:-120px}
+/* decorative leaf shapes */
+#setupScreen .leaf1{position:absolute;width:180px;height:280px;border-radius:50% 0 50% 50%;background:linear-gradient(135deg,rgba(22,163,74,.1),rgba(3,105,161,.06));top:60px;left:80px;transform:rotate(-30deg)}
+#setupScreen .leaf2{position:absolute;width:120px;height:200px;border-radius:50% 0 50% 50%;background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(14,165,233,.05));bottom:80px;right:120px;transform:rotate(20deg)}
+.setup-bg-ring{position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(22,163,74,.12);top:50%;left:50%;transform:translate(-50%,-50%)}
+.setup-card{background:var(--paper);border-radius:24px;padding:52px 56px;width:100%;max-width:500px;position:relative;z-index:1;box-shadow:0 40px 100px rgba(0,0,0,.45),0 0 0 1px rgba(22,163,74,.1)}
+.eyebrow{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--forest-lt);margin-bottom:14px;font-weight:600;font-family:'Syne',sans-serif}
+.setup-card h1{font-family:'Cormorant Garamond',serif;font-size:52px;letter-spacing:1px;line-height:1.05;color:var(--ink);margin-bottom:6px;font-weight:300}
+.setup-card h1 span{color:var(--forest-lt)}
+.setup-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.7}
+.tabs{display:flex;margin-bottom:28px;border:2px solid var(--border);border-radius:12px;overflow:hidden;background:var(--warm)}
+.tab-btn{flex:1;padding:12px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;background:transparent;border:none;font-family:'Syne',sans-serif;color:var(--muted);transition:all .2s;letter-spacing:1px;text-transform:uppercase}
+.tab-btn.active{background:var(--forest);color:white}
+.form-group{margin-bottom:16px}
+.field-label{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;font-weight:600;font-family:'Syne',sans-serif}
+.field-input{width:100%;border:2px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);background:var(--warm);outline:none;transition:border-color .2s,box-shadow .2s}
+.field-input:focus{border-color:var(--forest-lt);background:white;box-shadow:0 0 0 4px rgba(22,163,74,.08)}
+.btn-enter{width:100%;background:var(--forest);border:none;color:white;padding:16px;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px;letter-spacing:.5px}
+.btn-enter:hover{background:var(--forest-dk);box-shadow:0 8px 24px rgba(22,163,74,.3)}
+.err{font-size:12px;color:var(--ocean);min-height:18px;margin-bottom:8px}
+
+/* ── NAV ── */
+#appNav{display:none;background:var(--ink);padding:14px 40px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(22,163,74,.15)}
+#appNav.on{display:flex}
+.nav-brand{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;color:var(--sage);text-transform:uppercase}
+.nav-meta{font-size:12px;color:#4a8a5a}
+.nav-meta strong{color:var(--sage-lt)}
+.btn-nav{background:none;border:1px solid #1a3a2a;color:#4a8a5a;padding:6px 14px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;letter-spacing:.5px}
+.btn-nav:hover{border-color:var(--forest-lt);color:var(--sage-lt)}
+
+/* ── STUDENT MAIN ── */
+main{max-width:860px;margin:0 auto;padding:40px 24px 160px}
+.page-head{margin-bottom:36px;padding-bottom:24px;border-bottom:2px solid var(--border)}
+.page-head h2{font-family:'Syne',sans-serif;font-size:38px;letter-spacing:-1px;line-height:1.1;font-weight:800}
+.page-head h2 em{font-family:'Lora',serif;font-style:italic;font-weight:400;color:var(--forest-dk)}
+.page-sub{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.7}
+.prog-wrap{margin-bottom:32px}
+.prog-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;font-family:'Syne',sans-serif;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+.prog-track{height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--forest-lt),var(--ocean-lt));border-radius:99px;transition:width .6s ease}
+
+/* ── CARDS ── */
+.pres-card{background:white;border:2px solid var(--border);border-radius:18px;margin-bottom:20px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.pres-card:hover{box-shadow:0 8px 32px var(--glow)}
+.pres-card.done-card{border-color:var(--forest-lt)}
+.pres-head{background:var(--ink);padding:18px 28px;display:flex;align-items:center;gap:16px;cursor:pointer;user-select:none;transition:background .2s}
+.pres-head:hover{background:#0d2a14}
+.pres-num{font-family:'Syne',sans-serif;font-size:42px;color:var(--forest-lt);opacity:.4;line-height:1;min-width:44px;font-weight:800}
+.pres-meta{flex:1}
+.pres-sub{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:#2a5a3a;margin-bottom:4px;font-family:'Syne',sans-serif;font-weight:600}
+.pres-title{font-family:'Lora',serif;font-size:17px;color:white;font-style:italic}
+.badge{font-size:10px;padding:4px 12px;border-radius:99px;border:1px solid #1a4a2a;color:#2a5a3a;white-space:nowrap;transition:all .3s;font-family:'Syne',sans-serif;letter-spacing:.5px}
+.badge.ok{border-color:var(--forest-lt);color:var(--sage);background:rgba(22,163,74,.12)}
+.chev{font-size:14px;color:#2a5a3a;margin-left:8px;transition:transform .2s}
+.chev.open-ch{transform:rotate(90deg)}
+.pres-body{display:none;padding:28px 32px}
+.pres-body.open{display:block}
+.section{margin-bottom:24px}
+.section-label{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);font-weight:700;font-family:'Syne',sans-serif;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:'';width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.section-label.q1::before{background:var(--forest-lt)}
+.section-label.q2::before{background:var(--ocean)}
+.q-prompt{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;font-style:italic;padding:12px 16px;background:var(--cool);border-radius:10px;border-left:3px solid var(--forest-lt)}
+.btextarea{width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--warm);outline:none;resize:vertical;min-height:72px;line-height:1.6;transition:border-color .2s,box-shadow .2s}
+.btextarea:focus{border-color:var(--forest-lt);background:white;box-shadow:0 0 0 4px rgba(22,163,74,.07)}
+.bselect{width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--warm);outline:none;cursor:pointer;transition:border-color .2s;margin-bottom:10px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2316a34a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.bselect:focus{border-color:var(--forest-lt);box-shadow:0 0 0 4px rgba(22,163,74,.07)}
+.q2-preview{display:none;background:var(--water);border:2px solid #bfdbfe;border-radius:10px;padding:14px 18px;margin-bottom:10px;font-size:13px;line-height:1.7;color:var(--ink);border-left:4px solid var(--ocean);animation:fadeUp .25s ease}
+.q2-preview strong{color:var(--ocean-dk);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px}
+.btn-submit{background:var(--forest);color:white;border:none;padding:12px 28px;border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.btn-submit:hover{background:var(--forest-dk);box-shadow:0 6px 20px rgba(22,163,74,.3)}
+.done-label{background:rgba(22,163,74,.08);color:var(--forest-lt);border:2px solid rgba(22,163,74,.3);padding:12px 28px;border-radius:10px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;letter-spacing:.5px}
+.live-sec{margin-top:20px;border-top:2px dashed var(--border);padding-top:16px}
+.live-lbl{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--forest-lt);font-weight:700;font-family:'Syne',sans-serif;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.live-dot{width:7px;height:7px;background:var(--sage);border-radius:50%;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+.live-list{display:flex;flex-direction:column;gap:10px}
+.live-item{background:var(--cool);border:1px solid var(--border);border-radius:12px;padding:14px 16px;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.live-author{font-size:10px;font-weight:700;color:var(--forest-dk);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;font-family:'Syne',sans-serif}
+.live-q{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;font-size:12px;line-height:1.5}
+.live-q:last-child{margin-bottom:0}
+.ltag{flex-shrink:0;font-size:8px;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-weight:700;margin-top:2px;font-family:'Syne',sans-serif}
+.tq1{background:var(--forest-lt);color:white}
+.tq2{background:var(--ocean);color:white}
+.live-empty{font-size:13px;color:var(--muted);font-style:italic}
+
+/* ── BOTTOM BAR ── */
+#minBar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:white;padding:14px 32px;display:none;align-items:center;justify-content:space-between;z-index:200;box-shadow:0 -4px 24px rgba(0,0,0,.25);font-family:'DM Sans',sans-serif;font-size:13px;gap:16px;flex-wrap:wrap;transition:background .4s;border-top:1px solid rgba(22,163,74,.15)}
+#minBar.on{display:flex}
+#minCount{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--sage-lt);white-space:nowrap}
+
+/* ── ADMIN ── */
+.admin-hdr{background:var(--ink);padding:32px 48px;position:relative;overflow:hidden;border-bottom:1px solid rgba(22,163,74,.15)}
+.admin-hdr::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--forest-lt) 0%,transparent 70%);opacity:.1}
+.admin-hdr h1{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:white;letter-spacing:-1px}
+.admin-hdr h1 span{color:var(--sage-lt)}
+.stats{display:flex;gap:32px;margin-top:16px;flex-wrap:wrap}
+.snum{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--sage-lt);line-height:1}
+.slbl{font-size:10px;color:#4a8a5a;letter-spacing:2px;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:600}
+.admin-main{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+.atabs{display:flex;gap:4px;margin-bottom:28px;border-bottom:2px solid var(--border)}
+.atab{padding:10px 22px;background:none;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.atab.active{color:var(--forest-lt);border-bottom-color:var(--forest-lt)}
+.controls{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.asearch{flex:1;min-width:200px;border:2px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--warm);color:var(--ink);outline:none}
+.asearch:focus{border-color:var(--forest-lt)}
+.btn-a{background:var(--warm);border:2px solid var(--border);color:var(--ink);padding:10px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;white-space:nowrap;text-transform:uppercase}
+.btn-a:hover{border-color:var(--forest-lt);background:var(--cool)}
+.btn-d{border-color:#fca5a5;color:#dc2626}
+.btn-d:hover{background:#dc2626;color:white;border-color:#dc2626}
+.btn-p{background:var(--forest);border:none;color:white;padding:11px 22px;border-radius:8px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.btn-p:hover{background:var(--forest-dk);box-shadow:0 4px 16px rgba(22,163,74,.3)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.acard{background:white;border:2px solid var(--border);border-radius:14px;overflow:hidden}
+.acard-h{background:var(--cool);padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--border)}
+.acard-n{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--forest-lt);line-height:1}
+.acard-t{font-family:'Lora',serif;font-size:14px;color:var(--ink);flex:1;font-style:italic}
+.acnt{font-size:11px;background:var(--forest-lt);color:white;padding:3px 10px;border-radius:99px;font-weight:700;font-family:'Syne',sans-serif}
+.acard-b{padding:14px;max-height:340px;overflow-y:auto}
+.aresp{border-bottom:1px solid var(--border);padding:10px 0}
+.aresp:last-child{border-bottom:none}
+.aname{font-size:10px;font-weight:700;color:var(--forest-dk);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase;font-family:'Syne',sans-serif}
+.abullet{display:flex;gap:8px;font-size:12px;line-height:1.5;margin-bottom:4px;align-items:flex-start}
+.atag{flex-shrink:0;font-size:8px;letter-spacing:.5px;text-transform:uppercase;padding:2px 6px;border-radius:3px;font-weight:700;margin-top:2px;font-family:'Syne',sans-serif}
+.aempty{font-size:12px;color:var(--muted);font-style:italic;padding:8px 0}
+.allrow{background:white;border:2px solid var(--border);border-radius:12px;padding:18px 22px;display:grid;grid-template-columns:160px 1fr 1fr;gap:16px;align-items:start;margin-bottom:12px}
+.allauthor{font-size:12px;font-weight:700;color:var(--forest-dk);font-family:'Syne',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.allpres{font-size:11px;color:var(--muted);font-style:italic;font-family:'Lora',serif}
+.alltime{font-size:10px;color:#aaa;margin-top:2px}
+.clbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;font-family:'Syne',sans-serif;font-weight:700}
+.clbl.q1c{color:var(--forest-lt)}
+.clbl.q2c{color:var(--ocean)}
+.ctext{font-size:12px;line-height:1.5}
+.set-sec{margin-bottom:36px}
+.set-sec h3{font-family:'Lora',serif;font-size:22px;color:var(--ink);margin-bottom:16px;font-style:italic}
+.erow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.enum{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--forest-lt);min-width:28px}
+.einput{flex:1;border:2px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--warm);outline:none}
+.einput:focus{border-color:var(--forest-lt)}
+.btn-rm{background:none;border:1px solid var(--border);color:#aaa;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:13px;transition:all .2s}
+.btn-rm:hover{border-color:#dc2626;color:#dc2626}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pwd-form{max-width:360px;display:flex;flex-direction:column;gap:14px}
+#pwdMsg{font-size:12px;min-height:16px}
+
+/* ── AI DISCLAIMER ── */
+.ai-disclaimer{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:28px 32px;margin:40px auto;max-width:860px;font-size:12px;line-height:1.8;color:#064e3b;font-family:'DM Sans',sans-serif}
+.ai-disclaimer-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#059669;margin-bottom:12px}
+.ai-disclaimer p{margin-bottom:0}
+
+/* Organic floating background shapes for student view */
+.nature-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.nature-bg svg{width:100%;height:100%;opacity:.04}
+#studentApp main,#studentApp .ai-disclaimer{position:relative;z-index:1}
+#studentApp #minBar{z-index:200}
+
+@media(max-width:640px){
+  .setup-card{padding:36px 24px}
+  .admin-hdr{padding:24px 20px}
+  .admin-main{padding:24px 16px 60px}
+  main{padding:28px 16px 160px}
+  .allrow{grid-template-columns:1fr}
+  #appNav{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setupScreen" class="screen active">
+  <div class="leaf1"></div>
+  <div class="leaf2"></div>
+  <div class="setup-bg-ring"></div>
+  <div class="setup-card">
+    <div class="eyebrow">Module 05 [P1]</div>
+    <h1>Presentation<br><span>Notes</span></h1>
+    <p class="setup-sub">MODULE 05 [P1]: Nature in a Digital Age — complete notes for at least 5 presentations.</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('s')">Student</button>
+      <button class="tab-btn" onclick="switchTab('a')">Instructor</button>
+    </div>
+    <div id="sForm">
+      <div class="form-group">
+        <label class="field-label">Your Name</label>
+        <input class="field-input" id="sName" type="text" placeholder="First Last" onkeydown="if(event.key==='Enter')goStudent()"/>
+      </div>
+      <div class="err" id="sErr"></div>
+      <button class="btn-enter" onclick="goStudent()">Begin →</button>
+    </div>
+    <div id="aForm" style="display:none">
+      <div class="form-group">
+        <label class="field-label">Instructor Password</label>
+        <input class="field-input" id="aPwd" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')goAdmin()"/>
+      </div>
+      <div class="err" id="aErr"></div>
+      <button class="btn-enter" onclick="goAdmin()">Enter Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="appNav">
+  <div class="nav-brand">MODULE 05 [P1] · Presentation Notes</div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="nav-meta">Signed in as <strong id="navName"></strong></div>
+    <button class="btn-nav" onclick="signOut()">← Exit</button>
+  </div>
+</nav>
+
+<!-- STUDENT -->
+<div id="studentApp" class="screen">
+  <!-- Subtle organic background -->
+  <div class="nature-bg" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <ellipse cx="200" cy="150" rx="180" ry="260" fill="#16a34a" transform="rotate(-20,200,150)"/>
+      <ellipse cx="1000" cy="300" rx="140" ry="220" fill="#0369a1" transform="rotate(15,1000,300)"/>
+      <ellipse cx="600" cy="700" rx="200" ry="160" fill="#15803d" transform="rotate(5,600,700)"/>
+      <ellipse cx="100" cy="600" rx="100" ry="160" fill="#0ea5e9" transform="rotate(-35,100,600)"/>
+      <ellipse cx="1100" cy="650" rx="120" ry="80" fill="#4ade80" transform="rotate(25,1100,650)"/>
+    </svg>
+  </div>
+
+  <main>
+    <div class="page-head">
+      <div class="eyebrow">MODULE 05 [P1]</div>
+      <h2>Nature in a <em>Digital Age</em></h2>
+      <p class="page-sub">Answer both questions for each presentation. <strong>Complete at least 5</strong> — you're welcome to answer for all 7.</p>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-meta"><span id="progLbl">0 of 7 completed</span><span id="progPct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div id="presContainer"></div>
+  </main>
+
+  <div class="ai-disclaimer" style="margin:0 auto 0;padding:20px 24px;font-size:11px;max-width:860px;display:none;position:relative;z-index:1" id="studentDisclaimer">
+    <div class="ai-disclaimer-title">⚠ AI Disclaimer</div>
+    <p>Sarah used AI (automation) to help construct the html to setup this tool by prompting it with details about the idea, the features, the parts, and the framework. Sarah believes that many things should not be automated using AI and that users should be cautious about the inaccuracies and bias in the system, exploitation of workers, the environmental impact, and the unethical use of the work of people without compensation, consent, or attribution. While Sarah still struggles with the issues related to how AI (automation) could impact humans and the world, Sarah is experimenting with using it to support education and equity in instances where it does not automate the work of humans that involves learning, creativity, and emotions. In this case, Sarah believes that this tool might help students to streamline the collaboration process and free them up for the fun, creative collaborative learning. However, the actual reality is unknown and students please share whether this helps or not. And, the possibility of people becoming reliant on the technology is a concern, especially because the design, deployment, and use is in the power of a few individuals (without guardrails or oversight). Sarah worries about this reliance on the technology when those in power make the cost to use it high and this creates an equity issue.</p>
+  </div>
+
+  <div id="minBar">
+    <span id="minTxt" style="color:#4a8a5a">Complete at least <strong style="color:var(--sage-lt)">5 presentations</strong> to finish the assignment.</span>
+    <div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
+      <span id="minCount">0 / 5 minimum</span>
+      <button id="pdfBtn" onclick="exportPDF()" style="display:none;background:var(--forest-lt);border:none;color:white;padding:10px 22px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;white-space:nowrap;transition:all .2s;text-transform:uppercase" onmouseover="this.style.background='var(--forest-dk)'" onmouseout="this.style.background='var(--forest-lt)'">⬇ Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminApp" class="screen">
+  <div class="admin-hdr">
+    <div class="eyebrow">Instructor Dashboard — MODULE 05 [P1]: Nature in a Digital Age</div>
+    <h1>Presentation <span>Notes Live</span></h1>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:16px">
+      <div class="stats" style="margin-top:0">
+        <div><div class="snum" id="stTotal">0</div><div class="slbl">Responses</div></div>
+        <div><div class="snum" id="stStudents">0</div><div class="slbl">Students</div></div>
+        <div><div class="snum" id="stPres">7</div><div class="slbl">Presentations</div></div>
+      </div>
+      <button onclick="doClear()" style="background:none;border:2px solid #dc2626;color:#ef4444;padding:11px 24px;border-radius:8px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;white-space:nowrap;text-transform:uppercase" onmouseover="this.style.background='#dc2626';this.style.color='white'" onmouseout="this.style.background='none';this.style.color='#ef4444'">🗑 Reset All Responses</button>
+    </div>
+  </div>
+  <div class="admin-main">
+    <div class="atabs">
+      <button class="atab active" onclick="aTab('byPres')">By Presentation</button>
+      <button class="atab" onclick="aTab('all')">All Responses</button>
+      <button class="atab" onclick="aTab('settings')">Settings</button>
+    </div>
+    <div id="tab-byPres">
+      <div class="controls">
+        <input class="asearch" id="srchPres" placeholder="Search…" oninput="renderByPres()"/>
+        <button class="btn-a" onclick="doExport()">⬇ Export CSV</button>
+      </div>
+      <div class="agrid" id="agrid"></div>
+    </div>
+    <div id="tab-all" style="display:none">
+      <div class="controls">
+        <input class="asearch" id="srchAll" placeholder="Search by name or text…" oninput="renderAll()"/>
+        <button class="btn-a btn-d" onclick="doClear()">🗑 Clear All</button>
+      </div>
+      <div id="allWrap"></div>
+    </div>
+    <div id="tab-settings" style="display:none">
+      <div class="set-sec">
+        <h3>Presentation Titles</h3>
+        <div id="editList"></div>
+        <div class="form-actions">
+          <button class="btn-p" onclick="saveTitles()">Save Titles</button>
+          <button class="btn-a" onclick="addRow()">+ Add</button>
+        </div>
+      </div>
+      <div class="set-sec">
+        <h3>Change Password</h3>
+        <div class="pwd-form">
+          <div class="form-group"><label class="field-label">New Password</label><input class="field-input" id="p1" type="password" placeholder="New password"/></div>
+          <div class="form-group"><label class="field-label">Confirm</label><input class="field-input" id="p2" type="password" placeholder="Confirm"/></div>
+          <div id="pwdMsg"></div>
+          <button class="btn-p" onclick="doChangePwd()" style="width:fit-content">Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-disclaimer" style="margin:0 48px 40px;max-width:none">
+    <div class="ai-disclaimer-title">⚠ AI Disclaimer</div>
+    <p>Sarah used AI (automation) to help construct the html to setup this tool by prompting it with details about the idea, the features, the parts, and the framework. Sarah believes that many things should not be automated using AI and that users should be cautious about the inaccuracies and bias in the system, exploitation of workers, the environmental impact, and the unethical use of the work of people without compensation, consent, or attribution. While Sarah still struggles with the issues related to how AI (automation) could impact humans and the world, Sarah is experimenting with using it to support education and equity in instances where it does not automate the work of humans that involves learning, creativity, and emotions. In this case, Sarah believes that this tool might help students to streamline the collaboration process and free them up for the fun, creative collaborative learning. However, the actual reality is unknown and students please share whether this helps or not. And, the possibility of people becoming reliant on the technology is a concern, especially because the design, deployment, and use is in the power of a few individuals (without guardrails or oversight). Sarah worries about this reliance on the technology when those in power make the cost to use it high and this creates an equity issue.</p>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy,
+         serverTimestamp, doc, setDoc, deleteDoc, getDocs }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const cfg = {
+  apiKey:"AIzaSyBvocmifAE0qUtVOQnD8lwmHzpu74gpJAI",
+  authDomain:"art104-module05-p1-presentatio.firebaseapp.com",
+  projectId:"art104-module05-p1-presentatio",
+  storageBucket:"art104-module05-p1-presentatio.firebasestorage.app",
+  messagingSenderId:"670913035604",
+  appId:"1:670913035604:web:2cca5b9ba953220a7a5cc1",
+  measurementId:"G-6F43LT1FQ6"
+};
+const app = initializeApp(cfg);
+const db  = getFirestore(app);
+window._db=db; window._col=collection; window._add=addDoc; window._snap=onSnapshot;
+window._q=query; window._ord=orderBy; window._ts=serverTimestamp;
+window._doc=doc; window._set=setDoc; window._del=deleteDoc; window._get=getDocs;
+window._fbOK=true;
+document.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<script>
+var user='', admin=false, adminPwd='teacher123';
+var pres=['Presentation 1','Presentation 2','Presentation 3','Presentation 4','Presentation 5','Presentation 6','Presentation 7'];
+var done=new Set(), live={}, kills=[];
+
+var Q1_OPTIONS=[
+  'Something I learned from this presentation',
+  'Something that surprised me',
+  'Something that connects to my personal lived experience',
+  'Something that makes me think about what "reality" means today'
+];
+
+var ARTWORK_OPTIONS=[
+  'Design: Design your own REALITY MACHINE/DEVICE that reflects concepts, inspirations, critiques of ideas at the intersection between technology and REALITY. What would it look like? Maybe this design proposes utopian visions of a technological identity or critiques technological identities from today or the past in a more dystopian slant.',
+  'Fictional Worlds: Imagine a world that includes a REALITY DEVICE/TECHNOLOGY/MACHINE of your creation. What is this world like? What does your REALITY DEVICE/TECHNOLOGY/MACHINE do? What does it look like? How does it work? What code would the REALITY DEVICE/TECHNOLOGY/MACHINE need to function? Can you think of an artwork based on this code? Can you think of an image that would depict this fictional world or a video game involving these REALITY DEVICE/TECHNOLOGY/MACHINEs? Maybe you create a net art piece that is a series of hyperlinks for your fictional REALITY DEVICE/TECHNOLOGY/MACHINE?',
+  'Utopia/Dystopia: Create a REALITY DEVICE/TECHNOLOGY/MACHINE that presents a utopian or dystopian view. Maybe you would create an image for a scene from a video game about this REALITY DEVICE/TECHNOLOGY/MACHINE? What if you made a net-art piece that is the portal to the REALITY DEVICE/TECHNOLOGY/MACHINE in your dystopian world?',
+  'Idea As Story: Create an idea for a speculative artwork about a REALITY DEVICE/TECHNOLOGY/MACHINE that exists in a story. What if the story is about a world 50 million years in the future? How would the REALITY DEVICE/TECHNOLOGY/MACHINE work? What would its function be? What would it look like? What type of code would it need to run? What if you created an idea for a video game about this story?',
+  'What if? What if your REALITY DEVICE/TECHNOLOGY/MACHINE went rogue? What if your REALITY DEVICE/TECHNOLOGY/MACHINE became your best friend? What if your REALITY DEVICE/TECHNOLOGY/MACHINE could draw? What does this REALITY DEVICE/TECHNOLOGY/MACHINE look like? How does it work? What is the code run for it? What if this avatar/robot/cyborg/deepfake/selfie/chatbot/AI companion/emoji/digitized-self/character is part of a video game? How could you create an image or net-art piece that reveals the rogue REALITY DEVICE/TECHNOLOGY/MACHINE to the user?',
+  'Video Game Design: What if you made a video game that involved imagined REALITY DEVICE/TECHNOLOGY/MACHINEs? What would they do? What would they look like? How would they work? What new functions would they have? What would the setting be? Would they be in a lab? In the jungle? In a spaceship?',
+  'Thought Experiments: What if REALITY DEVICE/TECHNOLOGY/MACHINEs were invented 1000 years ago? What would they be like now? What if they made your work slower instead of faster? What if they were implanted in your brain? What if they were designed only for a certain type of person? What if something in REALITY DEVICE/TECHNOLOGY/MACHINE history didn\'t happen the way it did? For your selected question, what does the REALITY DEVICE/TECHNOLOGY/MACHINE do? How does it work? What does it look like? How can you depict this idea through code, imagery, or a video game scene?',
+  'Reductio Ad Absurdum: Think of a claim about a REALITY DEVICE/TECHNOLOGY/MACHINE. Then, take this to the extreme. The result would be absurd — which would prove the original claim was incorrect. How could you show this idea in an image, drawing, rendering, code, video game, glitch image, etc?',
+  'CounterFactual: Change a history fact about REALITY DEVICE/TECHNOLOGY/MACHINE technology to see what would happen if... Think of an event in REALITY DEVICE/TECHNOLOGY/MACHINE history. What would happen if this event happened in a different way or did not happen at all? What would the outcome be for a REALITY DEVICE/TECHNOLOGY/MACHINE that you imagine given this change?',
+  'Tweaking the Everyday: Make a slight change in the REALITY DEVICE/TECHNOLOGY/MACHINE of today to address a concern, idea, opinion, or experience that you have with the technology. How would you show your idea?',
+  'Constructed Realities & Unrealities: Construct a new reality for REALITY DEVICE/TECHNOLOGY/MACHINEs using your imagination — possible or impossible. What would REALITY DEVICE/TECHNOLOGY/MACHINEs be like in this new reality?',
+  'Imaginary Institution: What if you designed a new REALITY DEVICE/TECHNOLOGY/MACHINE company or organization or institution? What would the REALITY DEVICE/TECHNOLOGY/MACHINEs be like? What code would they employ? Could you visualize this as a website, video game, drawing, or video?',
+  'Chain Reactions: Start with one idea for a REALITY DEVICE/TECHNOLOGY/MACHINE. What is the chain reaction for the future if REALITY DEVICE/TECHNOLOGY/MACHINEs evolve from this design? What do the new REALITY DEVICE/TECHNOLOGY/MACHINEs look like? How do they work? What does the world in which they operate look like?'
+];
+
+function x(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pad(n){return String(n).padStart(2,'0')}
+function col(i){return window._col(window._db,'presentations/'+i+'/responses')}
+function cfgRef(){return window._doc(window._db,'config','app')}
+function $id(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});$id(id).classList.add('active')}
+
+function switchTab(t){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){b.classList.toggle('active',(i===0&&t==='s')||(i===1&&t==='a'))});
+  $id('sForm').style.display=t==='s'?'block':'none';
+  $id('aForm').style.display=t==='a'?'block':'none';
+}
+
+async function loadCfg(){
+  try{
+    var snap=await window._get(window._col(window._db,'config'));
+    snap.forEach(function(d){if(d.id==='app'){var v=d.data();if(v.presentations&&v.presentations.length)pres=v.presentations;if(v.adminPassword)adminPwd=v.adminPassword;}});
+  }catch(e){console.warn('cfg:',e.message)}
+}
+
+async function goStudent(){
+  var n=$id('sName').value.trim();
+  if(!n){$id('sErr').textContent='Please enter your name.';return}
+  if(!window._fbOK){alert('Firebase loading, please wait…');return}
+  await loadCfg();
+  user=n;admin=false;
+  $id('navName').textContent=n;
+  $id('appNav').classList.add('on');
+  $id('minBar').classList.add('on');
+  $id('studentDisclaimer').style.display='block';
+  show('studentApp');
+  buildCards();
+  subAll();
+}
+
+async function goAdmin(){
+  var p=$id('aPwd').value;
+  if(!window._fbOK){alert('Firebase loading, please wait…');return}
+  await loadCfg();
+  if(p!==adminPwd){$id('aErr').textContent='Incorrect password.';$id('aPwd').value='';return}
+  user='Instructor';admin=true;
+  $id('navName').textContent='Instructor';
+  $id('appNav').classList.add('on');
+  show('adminApp');
+  renderEditList();
+  subAll();
+  updateStats();
+}
+
+function signOut(){
+  kills.forEach(function(u){u()});kills=[];done.clear();live={};user='';admin=false;
+  $id('appNav').classList.remove('on');
+  $id('minBar').classList.remove('on');
+  $id('aPwd').value='';$id('sName').value='';$id('sErr').textContent='';$id('aErr').textContent='';
+  show('setupScreen');
+}
+
+function buildCards(){
+  var c=$id('presContainer');c.innerHTML='';
+  pres.forEach(function(t,i){c.appendChild(makeCard(i,t))});
+  updateProg();
+  openCard(0);
+}
+
+function makeCard(i,title){
+  var d=document.createElement('div');
+  d.className='pres-card';d.id='card-'+i;
+  var q1opts=Q1_OPTIONS.map(function(o){return'<option value="'+x(o)+'">'+x(o)+'</option>'}).join('');
+  var q2opts=ARTWORK_OPTIONS.map(function(o,idx){return'<option value="'+x(o)+'">'+(idx+1)+'. '+x(o)+'</option>'}).join('');
+  d.innerHTML=
+    '<div class="pres-head" onclick="togCard('+i+')">' +
+      '<div class="pres-num">'+pad(i+1)+'</div>' +
+      '<div class="pres-meta"><div class="pres-sub">Presentation '+(i+1)+'</div><div class="pres-title">'+x(title)+'</div></div>' +
+      '<div class="badge" id="bdg-'+i+'">Not started</div>' +
+      '<div class="chev" id="chv-'+i+'">▶</div>' +
+    '</div>' +
+    '<div class="pres-body" id="body-'+i+'">' +
+      '<div class="section"><div class="section-label q1">Question 1</div>' +
+        '<div class="q-prompt">What is one thing that you either learned, that surprised you, that connects to your personal lived experience, or that makes you think about what "reality" means today? <strong>Choose one below, then write your response.</strong></div>' +
+        '<select class="bselect" id="s1-'+i+'">' +
+          '<option value="">— Choose one —</option>' +
+          q1opts +
+        '</select>' +
+        '<textarea class="btextarea" id="t1-'+i+'" placeholder="Write your response here…" rows="3"></textarea>' +
+      '</div>' +
+      '<div class="section"><div class="section-label q2">Question 2</div>' +
+        '<div class="q-prompt">What is one idea for a speculative artwork that is inspired by something in this presentation? Choose a prompt below, then describe your idea.</div>' +
+        '<select class="bselect" id="s2-'+i+'" onchange="showQ2Preview('+i+')">' +
+          '<option value="">— Choose a speculative artwork prompt —</option>' +
+          q2opts +
+        '</select>' +
+        '<div class="q2-preview" id="q2prev-'+i+'"></div>' +
+        '<textarea class="btextarea" id="t2-'+i+'" placeholder="Describe your speculative artwork idea…" rows="3"></textarea>' +
+      '</div>' +
+      '<div class="card-actions" id="act-'+i+'"><button class="btn-submit" onclick="submitCard('+i+')">Submit ✓</button></div>' +
+      '<div class="live-sec"><div class="live-lbl"><div class="live-dot"></div> Live Responses</div>' +
+        '<div class="live-list" id="liv-'+i+'"><div class="live-empty">No responses yet…</div></div>' +
+      '</div>' +
+    '</div>';
+  return d;
+}
+
+function showQ2Preview(i){
+  var sel=$id('s2-'+i);
+  var prev=$id('q2prev-'+i);
+  if(!sel||!prev)return;
+  var val=sel.value;
+  if(!val){prev.style.display='none';prev.innerHTML='';return}
+  var colon=val.indexOf(':');
+  var title=colon>-1?val.substring(0,colon).trim():val;
+  var body=colon>-1?val.substring(colon+1).trim():val;
+  prev.innerHTML='<strong>'+x(title)+'</strong>'+x(body);
+  prev.style.display='block';
+}
+
+function togCard(i){
+  var b=$id('body-'+i),c=$id('chv-'+i),open=b.classList.contains('open');
+  document.querySelectorAll('.pres-body').forEach(function(el){el.classList.remove('open')});
+  document.querySelectorAll('.chev').forEach(function(el){el.classList.remove('open-ch')});
+  if(!open){b.classList.add('open');c.classList.add('open-ch')}
+}
+function openCard(i){var b=$id('body-'+i),c=$id('chv-'+i);if(b&&c){b.classList.add('open');c.classList.add('open-ch')}}
+
+async function submitCard(i){
+  var b1t=$id('s1-'+i).value.trim();
+  var b1=$id('t1-'+i).value.trim();
+  var b2t=$id('s2-'+i).value.trim();
+  var b2=$id('t2-'+i).value.trim();
+  if(!b1t||!b1||!b2){alert('Please choose an option and fill in both question responses before submitting.');return}
+  try{
+    await window._add(col(i),{name:user,q1type:b1t,q1text:b1,q2type:b2t,q2text:b2,ts:window._ts()});
+    done.add(i);
+    $id('card-'+i).classList.add('done-card');
+    $id('bdg-'+i).textContent='✓ Submitted';$id('bdg-'+i).classList.add('ok');
+    $id('act-'+i).innerHTML='<div class="done-label">✓ Submitted</div>';
+    ['s1-'+i,'t1-'+i,'s2-'+i,'t2-'+i].forEach(function(id){var el=$id(id);if(el)el.disabled=true});
+    updateProg();
+    if(i+1<pres.length)setTimeout(function(){togCard(i+1);openCard(i+1)},400);
+  }catch(e){alert('Submit error: '+e.message)}
+}
+
+function updateProg(){
+  var n=done.size,tot=pres.length,pct=tot?Math.round(n/tot*100):0;
+  $id('progLbl').textContent=n+' of '+tot+' completed';
+  $id('progPct').textContent=pct+'%';
+  $id('progFill').style.width=pct+'%';
+  var bar=$id('minBar'),cnt=$id('minCount'),txt=$id('minTxt'),btn=$id('pdfBtn');
+  if(n>=5){
+    bar.style.background='#052e16';cnt.style.color='var(--sage-lt)';
+    cnt.textContent='✓ '+n+' completed — minimum met!';
+    txt.innerHTML=n>=tot?'<strong style="color:var(--sage-lt)">All '+tot+' presentations completed!</strong>':'<span style="color:#4a8a5a">Minimum met! Keep going or you\'re done.</span>';
+    if(btn)btn.style.display='inline-block';
+  }else{
+    bar.style.background='var(--ink)';cnt.style.color='var(--sage-lt)';
+    cnt.textContent=n+' / 5 minimum';
+    txt.innerHTML='Complete at least <strong style="color:var(--sage-lt)">5 presentations</strong> to finish the assignment.';
+    if(btn)btn.style.display='none';
+  }
+}
+
+function subAll(){
+  pres.forEach(function(_,i){
+    var q=window._q(col(i),window._ord('ts','asc'));
+    var kill=window._snap(q,function(snap){
+      var rows=[];snap.forEach(function(d){rows.push(Object.assign({id:d.id},d.data()))});
+      live[i]=rows;renderLive(i,rows);
+      if(admin){renderByPres();renderAll();updateStats()}
+    });
+    kills.push(kill);
+  });
+}
+
+function renderLive(i,rows){
+  var el=$id('liv-'+i);if(!el)return;
+  if(!rows||!rows.length){el.innerHTML='<div class="live-empty">No responses yet…</div>';return}
+  el.innerHTML=rows.map(function(r){
+    return'<div class="live-item"><div class="live-author">'+x(r.name)+'</div>' +
+      '<div class="live-q"><span class="ltag tq1">Q1</span><span>'+(r.q1type?'<em style="opacity:.7">'+x(r.q1type)+':</em> ':'')+x(r.q1text)+'</span></div>' +
+      '<div class="live-q"><span class="ltag tq2">Q2</span><span>'+x(r.q2text)+'</span></div></div>';
+  }).join('');
+}
+
+// ── ADMIN ──
+function aTab(t){
+  ['byPres','all','settings'].forEach(function(s){$id('tab-'+s).style.display=s===t?'block':'none'});
+  document.querySelectorAll('.atab').forEach(function(b,i){b.classList.toggle('active',['byPres','all','settings'][i]===t)});
+  if(t==='byPres')renderByPres();
+  if(t==='all')renderAll();
+  if(t==='settings')renderEditList();
+}
+
+function updateStats(){
+  var tot=0,studs=new Set();
+  Object.values(live).forEach(function(arr){arr.forEach(function(r){tot++;studs.add(r.name)})});
+  $id('stTotal').textContent=tot;$id('stStudents').textContent=studs.size;$id('stPres').textContent=pres.length;
+}
+
+function renderByPres(){
+  var q=(($id('srchPres')||{}).value||'').toLowerCase();
+  var g=$id('agrid');g.innerHTML='';
+  pres.forEach(function(title,i){
+    var rows=(live[i]||[]).filter(function(r){return!q||r.name.toLowerCase().includes(q)||r.q1text.toLowerCase().includes(q)||r.q2text.toLowerCase().includes(q)});
+    var card=document.createElement('div');card.className='acard';
+    card.innerHTML='<div class="acard-h"><div class="acard-n">'+pad(i+1)+'</div><div class="acard-t">'+x(title)+'</div><div class="acnt">'+rows.length+'</div></div>' +
+      '<div class="acard-b">'+(rows.length?rows.map(function(r){
+        return'<div class="aresp"><div class="aname">'+x(r.name)+'</div>' +
+          '<div class="abullet"><span class="atag tq1">Q1</span><span>'+(r.q1type?'<em style="opacity:.7;font-size:10px">'+x(r.q1type)+':</em> ':'')+x(r.q1text)+'</span></div>' +
+          '<div class="abullet"><span class="atag tq2">Q2</span><span>'+x(r.q2text)+'</span></div></div>';
+      }).join(''):'<div class="aempty">No responses yet</div>')+'</div>';
+    g.appendChild(card);
+  });
+}
+
+function renderAll(){
+  var q=(($id('srchAll')||{}).value||'').toLowerCase();
+  var all=[];
+  pres.forEach(function(t,i){(live[i]||[]).forEach(function(r){all.push(Object.assign({pt:t,pi:i},r))})});
+  all.sort(function(a,b){return((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0)});
+  if(q)all=all.filter(function(r){return r.name.toLowerCase().includes(q)||r.q1text.toLowerCase().includes(q)||r.q2text.toLowerCase().includes(q)});
+  var w=$id('allWrap');
+  if(!all.length){w.innerHTML='<div class="aempty" style="padding:20px">No responses yet.</div>';return}
+  w.innerHTML=all.map(function(r){
+    return'<div class="allrow">' +
+      '<div><div class="allauthor">'+x(r.name)+'</div><div class="allpres">'+x(r.pt)+'</div><div class="alltime">'+(r.ts&&r.ts.seconds?new Date(r.ts.seconds*1000).toLocaleTimeString():'')+'</div></div>' +
+      '<div><div class="clbl q1c">Question 1</div><div class="ctext">'+x(r.q1text)+'</div></div>' +
+      '<div><div class="clbl q2c">Question 2</div><div class="ctext">'+(r.q2type?'<em style="font-size:10px;color:var(--muted)">'+x(r.q2type.split(':')[0])+'</em><br>':'')+''+x(r.q2text)+'</div></div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderEditList(){
+  var list=$id('editList');list.innerHTML='';
+  pres.forEach(function(t,i){
+    var row=document.createElement('div');row.className='erow';
+    row.innerHTML='<div class="enum">'+(i+1)+'</div><input class="einput" id="ep-'+i+'" type="text" value="'+x(t)+'" placeholder="Title"/><button class="btn-rm" onclick="removeRow('+i+')">✕</button>';
+    list.appendChild(row);
+  });
+}
+function addRow(){pres.push('Presentation '+(pres.length+1));renderEditList()}
+function removeRow(i){if(pres.length<=1){alert('Must have at least one.');return}pres.splice(i,1);renderEditList()}
+async function saveTitles(){
+  var ins=document.querySelectorAll('[id^="ep-"]'),titles=[];
+  ins.forEach(function(el){var v=el.value.trim();if(v)titles.push(v)});
+  if(!titles.length){alert('Add at least one.');return}
+  pres=titles;
+  try{await window._set(cfgRef(),{presentations:pres,adminPassword:adminPwd});alert('Saved!');updateStats();renderByPres()}catch(e){alert('Error: '+e.message)}
+}
+async function doChangePwd(){
+  var p1=$id('p1').value,p2=$id('p2').value,m=$id('pwdMsg');
+  if(!p1){m.style.color='#dc2626';m.textContent='Enter a password.';return}
+  if(p1!==p2){m.style.color='#dc2626';m.textContent='Passwords do not match.';return}
+  adminPwd=p1;
+  try{await window._set(cfgRef(),{presentations:pres,adminPassword:adminPwd});m.style.color='green';m.textContent='Updated!';$id('p1').value='';$id('p2').value=''}catch(e){m.style.color='#dc2626';m.textContent='Error: '+e.message}
+}
+async function doClear(){
+  if(!confirm('Delete ALL responses? This cannot be undone.'))return;
+  try{
+    for(var i=0;i<pres.length;i++){var s=await window._get(col(i));for(var j=0;j<s.docs.length;j++)await window._del(s.docs[j].ref)}
+    live={};renderByPres();renderAll();updateStats();
+  }catch(e){alert('Error: '+e.message)}
+}
+
+function exportPDF(){
+  if(!window.jspdf){alert('PDF library not loaded yet, please try again.');return}
+  var jsPDF=window.jspdf.jsPDF;
+  var doc=new jsPDF({unit:'pt',format:'letter'});
+  var PW=612,PH=792,L=54,R=54,TW=504;
+  var y=54;
+  function addPage(){doc.addPage();y=54}
+  function need(h){if(y+h>PH-54)addPage()}
+  function split(txt,sz,style){doc.setFont('helvetica',style||'normal');doc.setFontSize(sz);return doc.splitTextToSize(String(txt||''),TW)}
+
+  // Header — deep forest green
+  doc.setFillColor(10,31,15);doc.rect(0,0,PW,96,'F');
+  doc.setFillColor(22,163,74);doc.rect(0,0,5,96,'F');
+  doc.setFillColor(74,222,128);doc.circle(PW-30,18,60,'F');
+  doc.setFillColor(10,31,15);doc.rect(PW-90,0,90,96,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(22,163,74);
+  doc.text('MODULE 05 [P1] · NATURE IN A DIGITAL AGE',L,26);
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(240,253,244);
+  doc.text('Presentation Notes',L,54);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(61,107,79);
+  var dateStr=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  doc.text(user+'   ·   '+dateStr,L,74);
+  y=116;
+
+  pres.forEach(function(title,i){
+    if(!done.has(i))return;
+    var q1sel=($id('s1-'+i)||{}).value||'';
+    var q1text=($id('t1-'+i)||{}).value||'(no response)';
+    var q2sel=($id('s2-'+i)||{}).value||'';
+    var q2text=($id('t2-'+i)||{}).value||'(no response)';
+    var q2label=q2sel?q2sel.split(':')[0]:'Speculative Artwork Idea';
+
+    var lh8=8*1.4,lh9=9*1.4,lh11=11*1.4,pad=12;
+    var hdr1=split('QUESTION 1',8,'bold');
+    var sub1=q1sel?split(q1sel,9,'italic'):[];
+    var body1=split(q1text,11,'normal');
+    var hdr2=split('QUESTION 2 — '+q2label.toUpperCase(),8,'bold');
+    var body2=split(q2text,11,'normal');
+    var box1H=pad+hdr1.length*lh8+(sub1.length?(4+sub1.length*lh9+4):4)+body1.length*lh11+pad;
+    var box2H=pad+hdr2.length*lh8+4+body2.length*lh11+pad;
+
+    need(36+box1H+box2H+20);
+    doc.setFillColor(10,31,15);doc.roundedRect(L-6,y,TW+12,30,3,3,'F');
+    doc.setFillColor(74,222,128);doc.circle(L+8,y+15,5,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(61,107,79);
+    doc.text('PRESENTATION '+(i+1),L+22,y+10);
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(240,253,244);
+    doc.text(title,L+22,y+23);
+    y+=38;
+
+    // Q1 box (green)
+    doc.setFillColor(220,252,231);doc.setDrawColor(134,239,172);
+    doc.roundedRect(L-6,y,TW+12,box1H,4,4,'FD');
+    doc.setFillColor(22,163,74);doc.roundedRect(L-6,y,4,box1H,2,2,'F');
+    var cy1=y+pad;
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(20,83,45);
+    doc.text(hdr1,L+8,cy1+lh8*0.8);
+    cy1+=hdr1.length*lh8+4;
+    if(sub1.length){
+      doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(20,83,45);
+      doc.text(sub1,L+8,cy1+lh9*0.8);
+      cy1+=sub1.length*lh9+4;
+    }
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(10,31,15);
+    doc.text(body1,L+8,cy1+lh11*0.8);
+    y+=box1H+8;
+
+    // Q2 box (ocean blue)
+    doc.setFillColor(219,234,254);doc.setDrawColor(191,219,254);
+    doc.roundedRect(L-6,y,TW+12,box2H,4,4,'FD');
+    doc.setFillColor(3,105,161);doc.roundedRect(L-6,y,4,box2H,2,2,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(7,89,133);
+    doc.text(hdr2,L+8,y+pad+lh8*0.8);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(10,31,15);
+    doc.text(body2,L+8,y+pad+hdr2.length*lh8+4+lh11*0.8);
+    y+=box2H+16;
+  });
+
+  var total=doc.internal.getNumberOfPages();
+  for(var p=1;p<=total;p++){
+    doc.setPage(p);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(61,107,79);
+    doc.text(user+' · MODULE 05 [P1] Presentation Notes',L,PH-22);
+    doc.text('Page '+p+' of '+total,PW/2,PH-22,{align:'center'});
+    doc.text(dateStr,PW-R,PH-22,{align:'right'});
+  }
+  doc.save(user.replace(/\s+/g,'_')+'_Presentation_Notes_M05P1.pdf');
+}
+
+function doExport(){
+  var rows=[['Student','Presentation','Q1 Category','Q1 Response','Q2 Prompt','Q2 Response','Time']];
+  pres.forEach(function(t,i){(live[i]||[]).forEach(function(r){rows.push([r.name||'',t,r.q1type||'',r.q1text||'',r.q2type||'',r.q2text||'',r.ts&&r.ts.seconds?new Date(r.ts.seconds*1000).toLocaleString():''])})});
+  var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='presentation_notes_m05p1.csv';a.click();
+}
+</script>
+</body>
+</html>
